@@ -225,7 +225,7 @@ function connect() {
     } catch {
       return;
     }
-    handlers[msg.t]?.(msg);
+    if (typeof msg?.t === 'string' && Object.hasOwn(handlers, msg.t)) handlers[msg.t](msg);
   });
   ws.addEventListener('close', () => {
     $('conn').textContent = 'disconnected — reconnecting…';
