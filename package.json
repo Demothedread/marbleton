@@ -1,0 +1,26 @@
+{
+  "name": "marbleton",
+  "version": "1.0.0",
+  "description": "Marbleton: short, physics-driven 2-4 player marble sumo tournament (three.js + Rapier)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Demothedread/marbleton"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "express": "^5.3.0",
+    "three": "^0.187.0",
+    "ws": "^8.23.1"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}
