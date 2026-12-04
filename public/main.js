@@ -10,14 +10,14 @@ const DASH_COOLDOWN_MS = 1200;
 const renderer = new THREE.WebGLRenderer({ canvas: $('game'), antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#0d1020');
 scene.fog = new THREE.Fog('#0d1020', 35, 70);
 
 const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
-const cameraHome = new THREE.Vector3(0, 19, 17);
+const cameraHome = new THREE.Vector3(0, 23, 14);
 camera.position.copy(cameraHome);
 const lookTarget = new THREE.Vector3();
 
@@ -45,8 +45,13 @@ function resize() {
   const h = window.innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  // Pull the camera back on portrait screens so the whole arena fits.
-  camera.position.copy(cameraHome).multiplyScalar(w < h ? 1.5 : 1);
+  // Pull the camera back on narrow screens so the whole arena width fits.
+  const halfFovX = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
+  const needed = 13 / Math.tan(halfFovX);
+  camera.position.copy(cameraHome).multiplyScalar(Math.max(1, needed / cameraHome.length()));
+  const dist = camera.position.length();
+  scene.fog.near = dist + 10;
+  scene.fog.far = dist + 45;
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize);
@@ -474,7 +479,7 @@ function frame() {
   youRing.visible = !!mine?.visible;
   if (mine?.visible) {
     youRing.position.set(mine.position.x, 0.03, mine.position.z);
-    lookTarget.lerp(new THREE.Vector3(mine.position.x * 0.3, 0, mine.position.z * 0.3), 0.05);
+    lookTarget.lerp(new THREE.Vector3(mine.position.x * 0.2, 0, mine.position.z * 0.2), 0.05);
   } else {
     lookTarget.lerp(new THREE.Vector3(), 0.05);
   }
