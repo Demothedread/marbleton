@@ -4,7 +4,7 @@ import { ArenaSim } from './sim.js';
 const COLORS = ['#ff5a5f', '#3fa7ff', '#ffd23f', '#5ce07a', '#c77dff', '#ff8c42', '#2ee6d6', '#ff6fb5'];
 
 export function sanitizeName(name, fallback) {
-  const clean = String(name ?? '')
+  const clean = (typeof name === 'string' ? name : '')
     .replace(/[^\p{L}\p{N} _.-]/gu, '')
     .trim()
     .slice(0, 16);
@@ -12,8 +12,7 @@ export function sanitizeName(name, fallback) {
 }
 
 function clampAxis(v) {
-  const n = Number(v);
-  return Number.isFinite(n) ? Math.max(-1, Math.min(1, n)) : 0;
+  return typeof v === 'number' && Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0;
 }
 
 /** Normalise untrusted client input into { x, z, dash } with |(x, z)| <= 1. */

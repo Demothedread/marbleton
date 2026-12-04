@@ -42,13 +42,17 @@ export async function startServer({ port = 3000, host, config = {} } = {}) {
         return;
       }
       if (!msg || typeof msg !== 'object') return;
-      if (msg.t === 'join' && !joined) {
-        joined = true;
-        matchmaker.addPlayer({ id, name: msg.name, send });
-      } else if (msg.t === 'input' && joined) {
-        matchmaker.handleInput(id, msg);
-      } else if (msg.t === 'ping') {
-        send({ t: 'pong', c: Number(msg.c) || 0 });
+      try {
+        if (msg.t === 'join' && !joined) {
+          joined = true;
+          matchmaker.addPlayer({ id, name: msg.name, send });
+        } else if (msg.t === 'input' && joined) {
+          matchmaker.handleInput(id, msg);
+        } else if (msg.t === 'ping') {
+          send({ t: 'pong', c: typeof msg.c === 'number' && Number.isFinite(msg.c) ? msg.c : 0 });
+        }
+      } catch (err) {
+        console.error(`Bad message from ${id}:`, err);
       }
     });
 

@@ -225,4 +225,6 @@ test('inputs and names are sanitised', () => {
   assert.deepEqual(sanitizeInput({ x: 'NaN', z: null }), { x: 0, z: 0, dash: false });
   assert.equal(sanitizeName('<script>alert(1)</script>', 'x'), 'scriptalert1scri');
   assert.equal(sanitizeName('   ', 'fallback'), 'fallback');
+  assert.equal(sanitizeName({ toString: 1 }, 'fallback'), 'fallback');
+  assert.deepEqual(sanitizeInput({ x: { toString: 1, valueOf: 1 }, z: '1' }), { x: 0, z: 0, dash: false });
 });

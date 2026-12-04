@@ -88,8 +88,16 @@ test('malformed messages are ignored', async () => {
   c.ws.send('not json');
   c.ws.send(JSON.stringify(null));
   c.ws.send(JSON.stringify({ t: 'input', x: 'boom' }));
+  // Objects that cannot be coerced to primitives must not crash the server.
+  const evil = { toString: 1, valueOf: 1 };
+  c.ws.send(JSON.stringify({ t: 'ping', c: evil }));
+  c.ws.send(JSON.stringify({ t: 'input', x: evil, z: evil }));
+  const d = client(evil);
+  await d.opened;
+  assert.equal((await d.waitFor((m) => m.t === 'you')).name.startsWith('Marble-'), true);
+  d.ws.close();
   c.ws.send(JSON.stringify({ t: 'ping', c: 5 }));
-  const pong = await c.waitFor((m) => m.t === 'pong');
+  const pong = await c.waitFor((m) => m.t === 'pong' && m.c !== 0);
   assert.equal(pong.c, 5);
   c.ws.close();
 });
